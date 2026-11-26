@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tuk Ride</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F4F6F4;--card:#FFFFFF;--ink:#13201A;--muted:#5E6A64;--line:#DFE4E0;--field:#F4F6F4;--brand:#0E6B4E;--brand-ink:#FFFFFF;--cta:#FFC400;--cta-ink:#1A1400;--bad:#C0392B;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D1311;--card:#161E1A;--ink:#EAF0EC;--muted:#93A19A;--line:#27312C;--field:#0F1613;--brand:#1D8F6C;--bad:#E5604F}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0D1311;--card:#161E1A;--ink:#EAF0EC;--muted:#93A19A;--line:#27312C;--field:#0F1613;--brand:#1D8F6C;--bad:#E5604F}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Sinhala",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.55}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+.bar-in{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar h1{font-size:1.1rem;margin:0;flex:1}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-shrink:0}
+.seg button{font:inherit;font-size:.82rem;font-weight:700;padding:6px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:36px}
+.seg button.on{background:var(--brand);color:var(--brand-ink)}
+main{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{font-size:1rem;margin:0 0 10px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px;font-weight:600}
+input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;min-height:50px}
+input:focus{border-color:var(--brand);outline:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cta);outline-offset:2px}
+.hint{font-size:.82rem;color:var(--muted);margin:8px 0 0}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 14px;min-height:50px;cursor:pointer;margin-top:10px;background:var(--brand);color:var(--brand-ink)}
+.btn.cta{background:var(--cta);color:var(--cta-ink);font-size:1.05rem;min-height:56px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.bad{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font:inherit;font-size:.85rem;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer}
+.status{display:flex;align-items:center;gap:12px}
+.dot{width:14px;height:14px;border-radius:50%;background:#9AA5A0;flex-shrink:0}
+.dot.on{background:#1FBF75;box-shadow:0 0 0 5px rgba(31,191,117,.25)}
+.status b{display:block;font-size:1.05rem}
+.status span{color:var(--muted);font-size:.88rem}
+.go{min-height:72px;font-size:1.25rem;border-radius:16px}
+.go.off{background:var(--brand)}
+.go.on{background:var(--bad);color:#fff}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.kv:last-of-type{border:0}
+.kv span:last-child{text-align:right;overflow-wrap:anywhere;font-weight:600}
+.banner{border-radius:14px;padding:14px;font-weight:600;margin-top:10px}
+.banner.ok{background:#DDF3E8;color:#0B4A35}
+.banner.wait{background:#FFF3C4;color:#4A3A00}
+.banner.no{background:#FBE0DC;color:#7A1F14}
+.hidden{display:none}
+#alert{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+#alert.hidden{display:none}
+.abox{background:var(--card);border-radius:22px;padding:20px;width:100%;max-width:440px}
+.abox h3{margin:0 0 4px;font-size:1.3rem}
+.count{font-size:3.4rem;font-weight:700;text-align:center;color:var(--brand);line-height:1.1;margin:8px 0}
+.bar2{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar2 i{display:block;height:100%;width:100%;background:var(--cta);transform-origin:left}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;z-index:40;font-weight:600;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header class="bar"><div class="bar-in">
+  <h1>🛺 Tuk Ride</h1>
+  <div class="seg" id="modeSeg"><button type="button" data-mode="driver" data-i18n="tabDriver">Driver</button><button type="button" data-mode="rider" data-i18n="tabRider">Rider</button></div>
+  <div class="seg" id="langSeg"><button type="button" data-lang="si">සිං</button><button type="button" data-lang="en">EN</button></div>
+</div></header>
+<main>
+
+<div id="driverView">
+  <section>
+    <div class="status"><span class="dot" id="dDot"></span><div><b id="dState"></b><span id="gps"></span></div></div>
+    <button class="btn go off" id="goBtn" type="button"></button>
+    <p class="hint" data-i18n="keepOpen">Online ඉන්න ඕන නම් මේ page එක open කරගෙන තියන්න. Screen එක ඉබේම නිවෙන්න දෙන්නේ නැහැ.</p>
+  </section>
+  <section id="tripCard" class="hidden">
+    <h2 data-i18n="activeTrip">දැන් යන trip එක</h2>
+    <div id="tripRows"></div>
+    <a class="btn cta" id="navPick" href="#" target="_blank" rel="noopener" data-i18n="navPick">🧭 Pickup එකට navigate කරන්න</a>
+    <a class="btn" id="navDrop" href="#" target="_blank" rel="noopener" data-i18n="navDrop">🏁 Drop එකට route එක</a>
+    <button class="btn ghost" id="doneBtn" type="button" data-i18n="doneBtn">✅ Trip එක ඉවරයි</button>
+  </section>
+  <section>
+    <h2 data-i18n="myInfo">ඔයාගේ විස්තර</h2>
+    <label for="dName" data-i18n="sName">ඔයාගේ නම</label><input type="text" id="dName" autocomplete="off">
+    <label for="dWa" data-i18n="sPhone">ඔයාගේ WhatsApp අංකය (Rider ට පෙනේ)</label><input type="text" id="dWa" inputmode="tel" placeholder="07X XXX XXXX" autocomplete="off">
+    <button class="btn ghost" id="copyLink" type="button" data-i18n="copyLink">🔗 Rider ලින්ක් එක copy කරන්න</button>
+    <p class="hint" data-i18n="linkHint">Passenger ට දෙන්න ඕන ලින්ක් එක මේකයි (අගට #rider තියෙනවා).</p>
+  </section>
+</div>
+
+<div id="riderView" class="hidden">
+  <section>
+    <div class="status"><span class="dot" id="rDot"></span><div><b id="rState"></b><span id="rSub"></span></div></div>
+    <a class="btn ghost" id="rDrvMap" href="#" target="_blank" rel="noopener" data-i18n="drvMap">📍 Driver ඉන්න තැන Google Maps එකේ</a>
+  </section>
+  <section>
+    <h2 data-i18n="book">Ride එකක් book කරන්න</h2>
+    <label for="rName" data-i18n="yourName">ඔයාගේ නම (අවශ්‍ය නැත්නම් හිස්)</label><input type="text" id="rName" autocomplete="off">
+    <label for="pkIn" data-i18n="pickup">Pickup</label>
+    <input type="text" id="pkIn" data-i18n-ph="pkPh" autocomplete="off">
+    <div class="two">
+      <button class="btn ghost" id="myLoc" type="button" data-i18n="myLoc">📍 මගේ ස්ථානය</button>
+      <a class="btn ghost" id="pkMap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-i18n="pickMap">🗺 Google Maps</a>
+    </div>
+    <label for="drIn" data-i18n="drop">Drop</label>
+    <input type="text" id="drIn" data-i18n-ph="drPh" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <a class="btn ghost" id="drMap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-i18n="pickMap">🗺 Google Maps</a>
+    <p class="hint" data-i18n="mapHint">Maps එකේ තැනක් තෝරලා Share → Copy link කරලා උඩ field එකට paste කරන්න.</p>
+    <button class="btn cta" id="bookBtn" type="button" data-i18n="bookBtn">🚖 Book කරන්න</button>
+    <button class="btn bad hidden" id="cancelBtn" type="button" data-i18n="cancelBtn">අවලංගු කරන්න</button>
+    <div id="rBanner" class="banner hidden"></div>
+  </section>
+</div>
+</main>
+
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="alert" class="hidden" role="alertdialog" aria-modal="true">
+  <div class="abox">
+    <h3 data-i18n="newReq">🔔 අලුත් ride request එකක්!</h3>
+    <div id="aRows"></div>
+    <div class="count" id="aCount">30</div>
+    <div class="bar2"><i id="aBar"></i></div>
+    <div class="two"><button class="btn bad" id="aNo" type="button" data-i18n="decline">❌ ප්‍රතික්ෂේප</button><button class="btn" id="aYes" type="button" data-i18n="accept">✅ භාර ගන්න</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const T = {
+  si: {
+    tabDriver:"Driver", tabRider:"Rider", keepOpen:"Online ඉන්න ඕන නම් මේ page එක open කරගෙන තියන්න. Screen එක ඉබේම නිවෙන්න දෙන්නේ නැහැ.",
+    activeTrip:"දැන් යන trip එක", navPick:"🧭 Pickup එකට navigate කරන්න", navDrop:"🏁 Drop එකට route එක", doneBtn:"✅ Trip එක ඉවරයි",
+    myInfo:"ඔයාගේ විස්තර", sName:"ඔයාගේ නම", sPhone:"ඔයාගේ WhatsApp අංකය (Rider ට පෙනේ)", copyLink:"🔗 Rider ලින්ක් එක copy කරන්න",
+    linkHint:"Passenger ට දෙන්න ඕන ලින්ක් එක මේකයි (අගට #rider තියෙනවා).", copied:"Copy කළා ✓",
+    goOn:"🟢 Online වෙන්න", goOff:"🔴 Offline වෙන්න", stOn:"ඔයා Online", stOff:"ඔයා Offline", gpsWait:"GPS සොයමින්...", gpsOk:"ස්ථානය බෙදාගන්නවා ✓", gpsErr:"GPS අවසරය ලැබුණේ නැහැ", noGps:"මේ device එකේ GPS නැහැ", noRoom:"Live connection නැහැ. Page එක නැවත open කරන්න.",
+    newReq:"🔔 අලුත් ride request එකක්!", decline:"❌ ප්‍රතික්ෂේප", accept:"✅ භාර ගන්න", rName:"Passenger", rPick:"Pickup", rDrop:"Drop", rDist:"Pickup එකට දුර", sec:"තත්පර",
+    cancelled:"Passenger request එක අවලංගු කළා",
+    drvMap:"📍 Driver ඉන්න තැන Google Maps එකේ", book:"Ride එකක් book කරන්න", yourName:"ඔයාගේ නම (අවශ්‍ය නැත්නම් හිස්)", pickup:"Pickup", drop:"Drop",
+    pkPh:"Google Maps link / තැනක නම", drPh:"Google Maps link / තැනක නම", myLoc:"📍 මගේ ස්ථානය", pickMap:"🗺 Google Maps",
+    mapHint:"Maps එකේ තැනක් තෝරලා Share → Copy link කරලා උඩ field එකට paste කරන්න.", bookBtn:"🚖 Book කරන්න", cancelBtn:"අවලංගු කරන්න",
+    drvOn:"Driver Online", drvOff:"Driver දැන් Offline", away:"ඔබෙන් ", eta:" · ආසන්න වශයෙන් විනාඩි ", noDrv:"Driver Online වුණාම Book කරන්න පුළුවන්.",
+    waiting:"Driver ට පණිවිඩය ගියා. තත්පර 30 ක් ඇතුළත පිළිතුරු දෙනවා... ", accepted:"✅ Driver භාර ගත්තා! එයා එනවා.", declined:"Driver මේ වෙලාවේ ප්‍රතික්ෂේප කළා. නැවත උත්සාහ කරන්න.", timeout:"Driver පිළිතුරු දුන්නේ නැහැ. නැවත උත්සාහ කරන්න.", finished:"Trip එක ඉවරයි. ස්තූතියි!",
+    needDrop:"Drop එක ඇතුළත් කරන්න", needPick:"Pickup එක ඇතුළත් කරන්න (හෝ 📍 ඔබන්න)", locErr:"ස්ථානය ගන්න බැරි වුණා. අවසරය බලන්න.", locOk:"📍 මගේ ස්ථානය", drvName:"Driver"
+  },
+  en: {
+    tabDriver:"Driver", tabRider:"Rider", keepOpen:"Keep this page open to stay online. The screen is kept awake.",
+    activeTrip:"Current trip", navPick:"🧭 Navigate to pickup", navDrop:"🏁 Route to drop", doneBtn:"✅ Trip finished",
+    myInfo:"Your details", sName:"Your name", sPhone:"Your WhatsApp number (riders can see it)", copyLink:"🔗 Copy rider link",
+    linkHint:"Give this link to passengers (it ends with #rider).", copied:"Copied ✓",
+    goOn:"🟢 Go online", goOff:"🔴 Go offline", stOn:"You are online", stOff:"You are offline", gpsWait:"Finding GPS...", gpsOk:"Sharing your location ✓", gpsErr:"Location permission was not given", noGps:"This device has no GPS", noRoom:"No live connection. Reopen the page.",
+    newReq:"🔔 New ride request!", decline:"❌ Decline", accept:"✅ Accept", rName:"Passenger", rPick:"Pickup", rDrop:"Drop", rDist:"Distance to pickup", sec:"seconds",
+    cancelled:"Passenger cancelled the request",
+    drvMap:"📍 Driver’s location on Google Maps", book:"Book a ride", yourName:"Your name (optional)", pickup:"Pickup", drop:"Drop",
+    pkPh:"Google Maps link / place name", drPh:"Google Maps link / place name", myLoc:"📍 My location", pickMap:"🗺 Google Maps",
+    mapHint:"Pick a place in Maps, tap Share → Copy link, then paste it above.", bookBtn:"🚖 Book now", cancelBtn:"Cancel request",
+    drvOn:"Driver is online", drvOff:"Driver is offline now", away:"", eta:" away · about ", noDrv:"You can book once the driver is online.",
+    waiting:"Request sent. The driver has 30 seconds to reply... ", accepted:"✅ Driver accepted! They are on the way.", declined:"The driver declined this time. Please try again.", timeout:"The driver did not reply. Please try again.", finished:"Trip finished. Thank you!",
+    needDrop:"Enter the drop place", needPick:"Enter pickup (or tap 📍)", locErr:"Could not get your location. Check permission.", locOk:"📍 My location", drvName:"Driver"
+  }
+};
+let LANG = "si";
+try { LANG = localStorage.getItem("tr_lang") || (location.hash === "#rider" ? "en" : "si"); } catch (e) { if (location.hash === "#rider") LANG = "en"; }
+const t = k => (T[LANG] && T[LANG][k]) || k;
+function toast(m){ const e = $("toast"); e.textContent = m; e.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.add("hidden"), 2400); }
+
+/* ---------- locations ---------- */
+const OKURL = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.com\/maps|maps\.google\.com)/i;
+function parseLoc(s){
+  s = String(s || "").trim(); if (!s) return null;
+  const m = s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || s.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/i) || s.match(/^(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)$/);
+  if (m) return {label: m[1].slice(0, 8) + ", " + m[2].slice(0, 8), lat: +m[1], lng: +m[2]};
+  if (OKURL.test(s)) return {label: "Google Maps", url: s.slice(0, 300)};
+  return {label: s.slice(0, 80)};
+}
+function safeLoc(o){
+  if (!o || typeof o !== "object") return null;
+  const label = String(o.label || "").slice(0, 80);
+  if (Number.isFinite(o.lat) && Number.isFinite(o.lng)) return {label, lat: o.lat, lng: o.lng};
+  if (typeof o.url === "string" && OKURL.test(o.url)) return {label: "Google Maps", url: o.url.slice(0, 300)};
+  return {label};
+}
+const hasLL = l => l && Number.isFinite(l.lat) && Number.isFinite(l.lng);
+const qOf = l => hasLL(l) ? l.lat + "," + l.lng : l.label;
+function viewUrl(l){ return l.url || ("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(qOf(l))); }
+function navUrl(dest, origin){
+  if (dest.url && !hasLL(dest)) return dest.url;
+  let u = "https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=" + encodeURIComponent(qOf(dest));
+  if (origin && (hasLL(origin) || origin.label)) u += "&origin=" + encodeURIComponent(qOf(origin));
+  return u;
+}
+function hav(a, b){
+  const R = 6371, r = Math.PI / 180, dLa = (b.lat - a.lat) * r, dLo = (b.lng - a.lng) * r;
+  const h = Math.sin(dLa/2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLo/2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h)) * 1.35;
+}
+function kv(box, k, v){ const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("span"); d.className = "kv"; a.textContent = k; b.textContent = v; d.append(a, b); box.appendChild(d); }
+
+/* ---------- room (live channel) ---------- */
+let room = null, peers = [];
+function setP(patch){ if (room) room.presence(patch).catch(() => {}); }
+(async () => {
+  try { if (window.claude && claude.use) room = await claude.use("room"); } catch (e) {}
+  if (room) { peers = room.peers(); room.onPeers(c => { peers = c.peers; onPeers(); }); }
+  else { $("gps").textContent = t("noRoom"); }
+  renderDriver(); renderRider();
+})();
+function onPeers(){ if (MODE === "driver") scanRequests(); renderRider(); renderDriver(); }
+
+/* ---------- mode / language ---------- */
+let MODE = location.hash === "#rider" ? "rider" : "driver";
+function applyMode(){
+  $("driverView").classList.toggle("hidden", MODE !== "driver");
+  $("riderView").classList.toggle("hidden", MODE !== "rider");
+  document.querySelectorAll("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === MODE));
+}
+document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => { MODE = b.dataset.mode; history.replaceState(null, "", MODE === "rider" ? "#rider" : "#driver"); applyMode(); }));
+window.addEventListener("hashchange", () => { MODE = location.hash === "#rider" ? "rider" : "driver"; applyMode(); });
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el => { if (T[LANG][el.dataset.i18n] !== undefined) el.textContent = T[LANG][el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = T[LANG][el.dataset.i18nPh] || ""; });
+  document.querySelectorAll("#langSeg button").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
+  renderDriver(); renderRider();
+}
+document.querySelectorAll("#langSeg button").forEach(b => b.addEventListener("click", () => { LANG = b.dataset.lang; try { localStorage.setItem("tr_lang", LANG); } catch (e) {} applyLang(); }));
+
+/* ================= DRIVER ================= */
+let D = {name:"", wa:""};
+try { const s = localStorage.getItem("tr_driver"); if (s) D = Object.assign(D, JSON.parse(s)); } catch (e) {}
+$("dName").value = D.name; $("dWa").value = D.wa;
+[["dName","name"],["dWa","wa"]].forEach(([id,k]) => $(id).addEventListener("input", e => { D[k] = e.target.value.slice(0, 40); try { localStorage.setItem("tr_driver", JSON.stringify(D)); } catch (x) {} if (online) pushDriver(true); }));
+$("copyLink").addEventListener("click", async () => {
+  const url = location.href.split("#")[0] + "#rider";
+  try { await navigator.clipboard.writeText(url); toast(t("copied")); } catch (e) { prompt("Link", url); }
+});
+
+let online = false, me = null, watchId = null, lastPush = 0, wake = null, trip = null, cur = null, ticker = null, beepT = null, actx = null;
+const handled = new Set(), seen = {};
+function pushDriver(force){
+  const n = Date.now(); if (!force && n - lastPush < 4000) return; lastPush = n;
+  setP({role:"driver", online, name:D.name, wa:D.wa, lat: me ? me.lat : null, lng: me ? me.lng : null, t:n});
+}
+function renderDriver(){
+  $("dDot").classList.toggle("on", online);
+  $("dState").textContent = online ? t("stOn") : t("stOff");
+  const g = $("goBtn"); g.textContent = online ? t("goOff") : t("goOn"); g.className = "btn go " + (online ? "on" : "off");
+  if (!online) $("gps").textContent = room ? "" : t("noRoom");
+  const card = $("tripCard"); card.classList.toggle("hidden", !trip);
+  if (trip) {
+    const box = $("tripRows"); box.innerHTML = "";
+    kv(box, t("rName"), trip.name || "-"); kv(box, t("rPick"), trip.pk.label); kv(box, t("rDrop"), trip.dr.label);
+    if (me && hasLL(trip.pk)) kv(box, t("rDist"), hav(me, trip.pk).toFixed(1) + " km");
+    $("navPick").href = navUrl(trip.pk); $("navDrop").href = navUrl(trip.dr, trip.pk);
+  }
+}
+function unlockAudio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }
+function beep(){
+  if (actx) { try { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; g.gain.value = .3; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .25); } catch (e) {} }
+  if (navigator.vibrate) navigator.vibrate([300, 120, 300]);
+}
+async function goOnline(){
+  unlockAudio();
+  online = true; $("gps").textContent = t("gpsWait"); renderDriver(); pushDriver(true);
+  try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+  if (!navigator.geolocation) { $("gps").textContent = t("noGps"); return; }
+  watchId = navigator.geolocation.watchPosition(p => {
+    me = {lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5)};
+    $("gps").textContent = t("gpsOk"); pushDriver(false); if (trip) renderDriver();
+  }, () => { $("gps").textContent = t("gpsErr"); }, {enableHighAccuracy:true, maximumAge:5000, timeout:30000});
+  scanRequests();
+}
+function goOffline(){
+  online = false;
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  try { if (wake) wake.release(); } catch (e) {} wake = null;
+  pushDriver(true); closeAlert(); renderDriver();
+}
+$("goBtn").addEventListener("click", () => online ? goOffline() : goOnline());
+document.addEventListener("visibilitychange", async () => { if (online && !document.hidden && navigator.wakeLock) { try { wake = await navigator.wakeLock.request("screen"); } catch (e) {} } });
+
+/* incoming requests with 30 s reminder */
+function scanRequests(){
+  if (!online) return;
+  let active = null;
+  peers.forEach(p => {
+    const pr = p.presence || {};
+    if (pr.role !== "rider" || !pr.req || typeof pr.req !== "object") return;
+    const r = pr.req, id = String(r.id || "");
+    if (!id) return;
+    if (cur && cur.id === id) active = p;
+    if (handled.has(id) || cur || trip) return;
+    seen[id] = seen[id] || Date.now();
+    showAlert({id, name: String(r.name || "").slice(0, 40), pk: safeLoc(r.pk) || {label:"-"}, dr: safeLoc(r.dr) || {label:"-"}});
+    active = p;
+  });
+  if (cur && !active) { toast(t("cancelled")); handled.add(cur.id); closeAlert(); }
+}
+function showAlert(r){
+  cur = r; cur.until = Date.now() + 30000;
+  const box = $("aRows"); box.innerHTML = "";
+  kv(box, t("rName"), r.name || "-"); kv(box, t("rPick"), r.pk.label); kv(box, t("rDrop"), r.dr.label);
+  if (me && hasLL(r.pk)) kv(box, t("rDist"), hav(me, r.pk).toFixed(1) + " km");
+  $("alert").classList.remove("hidden");
+  beep(); beepT = setInterval(beep, 1200); ticker = setInterval(tickAlert, 250); tickAlert();
+  try { if (document.hidden && window.Notification && Notification.permission === "granted") new Notification(t("newReq"), {body: r.pk.label + " → " + r.dr.label}); } catch (e) {}
+}
+function tickAlert(){
+  if (!cur) return;
+  const left = Math.max(0, cur.until - Date.now());
+  $("aCount").textContent = Math.ceil(left / 1000);
+  $("aBar").style.transform = "scaleX(" + (left / 30000) + ")";
+  if (left <= 0) respond("declined");
+}
+function closeAlert(){
+  clearInterval(ticker); clearInterval(beepT); ticker = beepT = null; cur = null;
+  $("alert").classList.add("hidden"); if (navigator.vibrate) navigator.vibrate(0);
+}
+function respond(status){
+  if (!cur) return;
+  const r = cur; handled.add(r.id);
+  setP({resp: {rid: r.id, s: status, t: Date.now()}});
+  closeAlert();
+  if (status === "accepted") { trip = r; }
+  renderDriver();
+}
+$("aYes").addEventListener("click", () => respond("accepted"));
+$("aNo").addEventListener("click", () => respond("declined"));
+$("doneBtn").addEventListener("click", () => { if (trip) setP({resp: {rid: trip.id, s: "done", t: Date.now()}}); trip = null; renderDriver(); });
+
+/* ================= RIDER ================= */
+let rid = "", pkLoc = null, booked = 0, final = "";
+["Dambulla Cave Temple","Pidurangala Rock","Habarana","Minneriya National Park","Polonnaruwa","Kandalama"].forEach(p => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = p;
+  b.addEventListener("click", () => { $("drIn").value = p; }); $("chips").appendChild(b);
+});
+function driverPeer(){
+  let best = null;
+  peers.forEach(p => { const pr = p.presence || {}; if (pr.role === "driver" && pr.online === true && (!best || p.updatedAt > best.updatedAt)) best = p; });
+  return best;
+}
+function renderRider(){
+  const d = driverPeer(), pr = d ? d.presence : null;
+  $("rDot").classList.toggle("on", !!d);
+  $("rState").textContent = d ? (t("drvOn") + (pr.name ? " · " + String(pr.name).slice(0, 30) : "")) : t("drvOff");
+  let sub = d ? "" : t("noDrv");
+  const dl = d && Number.isFinite(pr.lat) && Number.isFinite(pr.lng) ? {lat: pr.lat, lng: pr.lng} : null;
+  if (dl && pkLoc && hasLL(pkLoc)) { const km = hav(dl, pkLoc); sub = t("away") + km.toFixed(1) + " km" + t("eta") + Math.max(1, Math.round(km / 25 * 60)) + " min"; }
+  $("rSub").textContent = sub;
+  const a = $("rDrvMap"); a.classList.toggle("hidden", !dl); if (dl) a.href = viewUrl(dl);
+  $("bookBtn").disabled = !d || !!booked;
+  const b = $("rBanner");
+  let status = "";
+  if (booked && d && pr.resp && pr.resp.rid === rid) status = String(pr.resp.s);
+  if (booked && status === "accepted") { b.className = "banner ok"; b.textContent = t("accepted"); }
+  else if (booked && status === "declined") { endBooking(); final = t("declined"); }
+  else if (booked && status === "done") { endBooking(); final = t("finished"); }
+  else if (booked) {
+    const left = Math.max(0, 30 - Math.floor((Date.now() - booked) / 1000));
+    if (left <= 0 && Date.now() - booked > 36000) { endBooking(); final = t("timeout"); }
+    else { b.className = "banner wait"; b.textContent = t("waiting") + left + " " + t("sec"); }
+  }
+  if (!booked) { if (final) { b.className = "banner no"; b.textContent = final; } else b.className = "banner hidden"; }
+  $("cancelBtn").classList.toggle("hidden", !booked);
+}
+function endBooking(){ booked = 0; setP({req: null}); }
+setInterval(() => { if (booked) renderRider(); }, 1000);
+$("pkIn").addEventListener("input", () => { pkLoc = null; });
+$("myLoc").addEventListener("click", () => {
+  if (!navigator.geolocation) { toast(t("locErr")); return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    pkLoc = {label: "My location", lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5)};
+    $("pkIn").value = t("locOk") + " (" + pkLoc.lat + ", " + pkLoc.lng + ")"; renderRider();
+  }, () => toast(t("locErr")), {enableHighAccuracy:true, timeout:20000, maximumAge:10000});
+});
+$("bookBtn").addEventListener("click", () => {
+  const pk = pkLoc || parseLoc($("pkIn").value), dr = parseLoc($("drIn").value);
+  if (!pk) { toast(t("needPick")); return; }
+  if (!dr) { toast(t("needDrop")); return; }
+  rid = Math.random().toString(36).slice(2, 10); booked = Date.now(); final = "";
+  setP({role: "rider", req: {id: rid, name: $("rName").value.trim().slice(0, 40), pk, dr, t: Date.now()}});
+  renderRider();
+});
+$("cancelBtn").addEventListener("click", () => { endBooking(); final = ""; renderRider(); });
+
+/* ---------- init ---------- */
+applyMode(); applyLang();
+</script>
+</body>
+</html>
